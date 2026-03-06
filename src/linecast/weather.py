@@ -880,17 +880,19 @@ def render_hourly(data, width, n_braille_rows=2, n_precip_rows=0, now=None):
         total_secs = (window_dts[-1] - window_dts[0]).total_seconds()
         total_hours = total_secs / 3600 if total_secs > 0 else 24
 
-    # Midnight column positions for vertical markers
+    # Time-of-day column markers: midnight, noon, sunrise, sunset
     midnight_cols = set()
+    noon_cols = set()
     if window_dts:
         for h_off in range(int(total_hours) + 1):
             dt = window_dts[0] + timedelta(hours=h_off)
-            if dt.hour == 0:
-                x = int(h_off / total_hours * (graph_w - 1)) if total_hours > 0 else 0
-                if 0 < x < graph_w - 1:
+            x = int(h_off / total_hours * (graph_w - 1)) if total_hours > 0 else 0
+            if 0 < x < graph_w - 1:
+                if dt.hour == 0:
                     midnight_cols.add(x)
+                elif dt.hour == 12:
+                    noon_cols.add(x)
 
-    # Sunrise/sunset column positions
     sunrise_cols = set()
     sunset_cols = set()
     if window_dts and sun_events:
@@ -909,7 +911,7 @@ def render_hourly(data, width, n_braille_rows=2, n_precip_rows=0, now=None):
                     if 0 < x < graph_w - 1:
                         sunset_cols.add(x)
 
-    # Per-column daylight factor for brightness modulation
+    # Per-column daylight factor for background tinting
     col_daylight = []
     if window_dts and sun_events:
         for x in range(graph_w):
@@ -1021,27 +1023,38 @@ def render_hourly(data, width, n_braille_rows=2, n_precip_rows=0, now=None):
                     line += text
             lines.append(f"{line}{RESET}")
 
-    # Braille temperature curve with midnight/sunrise/sunset markers
-    # Nighttime dimming: blend toward NIGHT_DIM at night, full brightness in day
-    NIGHT_DIM = 0.45  # nighttime brightness multiplier
+    # Braille temperature curve with time-of-day background tinting
+    # Marker colors: midnight=deep purple, noon=pale sky, dawn/dusk=soft pink
+    MIDNIGHT_FG = fg(50, 30, 80)     # deep midnight purple
+    NOON_FG     = fg(100, 120, 150)  # whitish-blue sky, muted
+    DAWN_FG     = fg(160, 100, 120)  # soft dusky-dawn pink
+
+    # Background tint: interpolate between night (deep navy) and day (subtle sky)
+    BG_NIGHT = (12, 12, 22)   # barely-there deep navy
+    BG_DAY   = (18, 22, 32)   # subtle cool sky tint
+
     braille_rows = _build_braille_curve(window_temps, graph_w, n_braille_rows)
     for row in braille_rows:
         line = " "
         for ci, (ch, temp) in enumerate(row):
+            dl = col_daylight[ci] if ci < len(col_daylight) else 1.0
+            # Background tint based on time of day
+            br = int(BG_NIGHT[0] + (BG_DAY[0] - BG_NIGHT[0]) * dl)
+            bg_g = int(BG_NIGHT[1] + (BG_DAY[1] - BG_NIGHT[1]) * dl)
+            bb = int(BG_NIGHT[2] + (BG_DAY[2] - BG_NIGHT[2]) * dl)
+            bg_str = bg(br, bg_g, bb)
+
             if ci in midnight_cols and ch == '\u2800':
-                line += f"{DIM}\u2502"
+                line += f"{bg_str}{MIDNIGHT_FG}\u2502{RESET}"
+            elif ci in noon_cols and ch == '\u2800':
+                line += f"{bg_str}{NOON_FG}\u2502{RESET}"
             elif ci in sunrise_cols and ch == '\u2800':
-                line += f"{fg(200, 160, 60)}\u2502"
+                line += f"{bg_str}{DAWN_FG}\u2502{RESET}"
             elif ci in sunset_cols and ch == '\u2800':
-                line += f"{fg(200, 100, 50)}\u2502"
+                line += f"{bg_str}{DAWN_FG}\u2502{RESET}"
             else:
                 r, g, b = _temp_color(temp)
-                dl = col_daylight[ci] if ci < len(col_daylight) else 1.0
-                brightness = NIGHT_DIM + (1.0 - NIGHT_DIM) * dl
-                r = int(r * brightness)
-                g = int(g * brightness)
-                b = int(b * brightness)
-                line += f"{fg(r, g, b)}{ch}"
+                line += f"{bg_str}{fg(r, g, b)}{ch}{RESET}"
         lines.append(f"{line}{RESET}")
 
     # Valley annotations (below braille curve)
