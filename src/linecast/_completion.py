@@ -19,6 +19,10 @@ LANG_CODES = (
     "ja",
     "ko",
     "zh",
+    "id",
+    "ln",
+    "ht",
+    "zh-tw",
 )
 
 THEME_VALUES = ("classic", "legacy", "old")

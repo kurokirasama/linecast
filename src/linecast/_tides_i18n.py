@@ -54,6 +54,15 @@ _TIDES_STRINGS = {
     "id": {
         "space_to_now": "spasi untuk kembali ke sekarang",
     },
+    "ln": {
+        "space_to_now": "espas p\u00f3 na koz\u00f3nga",
+    },
+    "ht": {
+        "space_to_now": "espas pou retounen kounye a",
+    },
+    "zh-tw": {
+        "space_to_now": "\u6309\u7a7a\u683c\u8fd4\u56de\u7576\u524d",
+    },
 }
 
 
@@ -92,6 +101,12 @@ MOON_NAMES_I18N = {
             "\u6ee1\u6708", "\u4e8f\u51f8\u6708", "\u4e0b\u5f26\u6708", "\u6b8b\u6708"],
     "id": ["Bulan Baru", "Sabit Awal", "Kuarter Pertama", "Cembung Awal",
             "Bulan Purnama", "Cembung Akhir", "Kuarter Akhir", "Sabit Akhir"],
+    "ln": ["S\u00e1nz\u00e1 ya Sika", "S\u00e1nz\u00e1 ya Kobima", "Kat\u00e1li ya Libos\u00f3", "S\u00e1nz\u00e1 ya Kotonda",
+            "S\u00e1nz\u00e1 Mobimba", "S\u00e1nz\u00e1 ya Kokita", "Kat\u00e1li ya Nsuka", "S\u00e1nz\u00e1 ya Kolala"],
+    "ht": ["Nouv\u00e8l Lin", "Kwasan Monte", "Premye Katye", "Gwo Kwasan Monte",
+            "Pl\u00e8n Lin", "Gwo Kwasan Desann", "D\u00e8nye Katye", "Kwasan Desann"],
+    "zh-tw": ["\u65b0\u6708", "\u86fe\u7709\u6708", "\u4e0a\u5f26\u6708", "\u76c8\u51f8\u6708",
+            "\u6eff\u6708", "\u8667\u51f8\u6708", "\u4e0b\u5f26\u6708", "\u6b98\u6708"],
 }
 
 

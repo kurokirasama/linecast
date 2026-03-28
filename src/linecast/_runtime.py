@@ -63,6 +63,15 @@ def _resolve_live(args):
         return False
 
 
+def _valid_lang(code):
+    """Accept 'xx' or 'xx-yy' language codes (BCP 47 style)."""
+    if len(code) == 2 and code.isalpha():
+        return True
+    if len(code) == 5 and code[2] == "-" and code[:2].isalpha() and code[3:].isalpha():
+        return True
+    return False
+
+
 @dataclass(frozen=True)
 class RuntimeConfig:
     live: bool
@@ -77,11 +86,11 @@ class RuntimeConfig:
             arg_value("--lang", args)
             or env.get("LINECAST_LANG", "").strip()
             or "en"
-        ).lower()[:2]
+        ).lower().strip()
         return cls(
             live=_resolve_live(args),
             emoji="--emoji" in args or env.get("LINECAST_ICONS", "").lower() == "emoji",
-            lang=lang if len(lang) == 2 and lang.isalpha() else "en",
+            lang=lang if _valid_lang(lang) else "en",
         )
 
     @property
